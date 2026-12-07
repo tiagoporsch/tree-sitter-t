@@ -1,4 +1,3 @@
-// One or more `rule`, separated by commas.
 const comma = (rule) => seq(rule, repeat(seq(',', rule)));
 
 export default grammar({
@@ -28,6 +27,7 @@ export default grammar({
     _type: $ => choice(
       seq('*', $._type),
       seq('[', ']', $._type),
+      seq('?', $._type),
       'i8', 'i16', 'i32', 'i64',
       'u8', 'u16', 'u32', 'u64',
     ),
@@ -74,6 +74,7 @@ export default grammar({
       $.identifier,
       $.string,
       $.integer,
+      'null',
     ),
 
     identifier: _ => token(/[A-Za-z_][A-Za-z0-9_]*/),
