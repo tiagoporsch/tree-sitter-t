@@ -7,29 +7,27 @@ export default grammar({
   word: $ => $.identifier,
 
   rules: {
-    program: $ => repeat(choice($.import, $.function)),
-
-    import: $ => seq('import', $.string, ';'),
+    program: $ => repeat(choice(
+      seq('import', $.string, ';'),
+      $.function,
+    )),
 
     function: $ => seq(
       'fn',
       $.identifier,
+      optional(seq('<', comma(field('type_parameter', $.identifier)), '>')),
       '(',
-      optional(comma($.parameter)),
+      optional(comma(seq($.identifier, ':', $.type))),
       ')',
       optional(seq(':', $.type)),
       $.statement,
     ),
 
-    parameter: $ => seq($.identifier, ':', $.type),
-
-    type: $ => $._type,
-    _type: $ => choice(
-      seq('*', $._type),
-      seq('[', ']', $._type),
-      seq('?', $._type),
-      'i8', 'i16', 'i32', 'i64',
-      'u8', 'u16', 'u32', 'u64',
+    type: $ => choice(
+      seq('[', ']', $.type),
+      seq('*', $.type),
+      seq('?', $.type),
+      $.identifier,
     ),
 
     statement: $ => choice(
@@ -40,41 +38,34 @@ export default grammar({
       seq($.expression, ';'),
     ),
 
-    expression: $ => $._expression_additive,
-    _expression_additive: $ => seq(
-      $._expression_multiplicative,
-      repeat(seq(
-        choice('+', '-'),
-        $._expression_multiplicative,
-      )),
-    ),
-    _expression_multiplicative: $ => seq(
-      $._expression_unary,
-      repeat(seq(
-        choice('*', '/'),
-        $._expression_unary,
-      )),
-    ),
-    _expression_unary: $ => choice(
-      seq('-', $._expression_unary),
-      seq('&', $._expression_unary),
-      $._expression_postfix,
-    ),
-    _expression_postfix: $ => seq(
-      $._expression_primary,
-      repeat(choice(
-        seq('.', '*'),
-        seq('[', $.expression, ']'),
-        seq('(', optional(comma($.expression)), ')'),
-      )),
-    ),
-    _expression_primary: $ => choice(
+    expression: $ => choice(
       seq('(', $.expression, ')'),
-      seq('@', $.identifier, '(', comma(choice($.type, $.expression)), ')'),
-      $.identifier,
-      $.string,
-      $.integer,
+
       'null',
+      $.integer,
+      $.string,
+      $.identifier,
+      $.builtin,
+
+      prec(4, seq($.expression, choice(
+        seq(optional(seq('.', '<', comma($.type), '>')), '(', optional(comma($.expression)), ')'),
+        seq('[', $.expression, ']'),
+        seq('.', '*'),
+        '!',
+      ))),
+
+      prec(3, seq(choice('-', '&'), $.expression)),
+
+      prec.left(2, seq($.expression, choice('*', '/'), $.expression)),
+      prec.left(1, seq($.expression, choice('+', '-'), $.expression)),
+    ),
+
+    builtin: $ => choice(
+      seq(field('name', seq('@', 'as')), '(', $.type, ',', $.expression, ')'),
+      seq(field('name', seq('@', 'len')), '(', $.expression, ')'),
+      seq(field('name', seq('@', 'sizeof')), '(', $.type, ')'),
+      seq(field('name', seq('@', 'slice')), '(', $.type, ',', $.expression, ',', $.expression, ')'),
+      seq(field('name', seq('@', 'syscall')), '(', comma($.expression), ')'),
     ),
 
     identifier: _ => token(/[A-Za-z_][A-Za-z0-9_]*/),
