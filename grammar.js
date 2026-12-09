@@ -31,11 +31,21 @@ export default grammar({
     ),
 
     statement: $ => choice(
-      seq('{', repeat($.statement), '}'),
+      $._statement_block,
+      $._statement_if,
       seq('return', optional($.expression), ';'),
       seq('var', $.identifier, ':', $.type, '=', $.expression, ';'),
       seq($.expression, '=', $.expression, ';'),
       seq($.expression, ';'),
+    ),
+    _statement_block: $ => seq('{', repeat($.statement), '}'),
+    _statement_if: $ => seq(
+      'if',
+      '(',
+      $.expression,
+      ')',
+      $._statement_block,
+      optional(seq('else', choice($._statement_block, $._statement_if))),
     ),
 
     expression: $ => choice(
