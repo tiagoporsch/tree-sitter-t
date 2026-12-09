@@ -42,22 +42,25 @@ export default grammar({
       seq('(', $.expression, ')'),
 
       'null',
+      'false',
+      'true',
       $.integer,
       $.string,
       $.identifier,
       $.builtin,
 
-      prec(4, seq($.expression, choice(
+      prec(5, seq($.expression, choice(
         seq(optional(seq('.', '<', comma($.type), '>')), '(', optional(comma($.expression)), ')'),
         seq('[', $.expression, ']'),
         seq('.', '*'),
         '!',
       ))),
 
-      prec(3, seq(choice('-', '&'), $.expression)),
+      prec(4, seq(choice('-', '&'), $.expression)),
 
-      prec.left(2, seq($.expression, choice('*', '/'), $.expression)),
-      prec.left(1, seq($.expression, choice('+', '-'), $.expression)),
+      prec.left(3, seq($.expression, choice('*', '/'), $.expression)),
+      prec.left(2, seq($.expression, choice('+', '-'), $.expression)),
+      prec.left(1, seq($.expression, choice('==', '!=', '<', '<=', '>', '>='), $.expression)),
     ),
 
     builtin: $ => choice(

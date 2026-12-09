@@ -6,4 +6,4 @@
 (type (identifier) @type)
 (function type_parameter: (identifier) @type)
 (builtin name: _ @function.builtin)
-["fn" "import" "null" "return" "var"] @keyword
+["false" "fn" "import" "null" "return" "true" "var"] @keyword
