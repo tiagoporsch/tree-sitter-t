@@ -7,6 +7,8 @@
 (function type_parameter: (identifier) @type)
 (builtin name: _ @function.builtin)
 [
+  "break"
+  "continue"
   "else"
   "false"
   "fn"
@@ -16,4 +18,5 @@
   "return"
   "true"
   "var"
+  "while"
 ] @keyword

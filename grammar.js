@@ -33,6 +33,9 @@ export default grammar({
     statement: $ => choice(
       $._statement_block,
       $._statement_if,
+      $._statement_while,
+      seq('break', ';'),
+      seq('continue', ';'),
       seq('return', optional($.expression), ';'),
       seq('var', $.identifier, ':', $.type, '=', $.expression, ';'),
       seq($.expression, '=', $.expression, ';'),
@@ -47,6 +50,7 @@ export default grammar({
       $._statement_block,
       optional(seq('else', choice($._statement_block, $._statement_if))),
     ),
+    _statement_while: $ => seq('while', '(', $.expression, ')', $._statement_block),
 
     expression: $ => choice(
       seq('(', $.expression, ')'),
