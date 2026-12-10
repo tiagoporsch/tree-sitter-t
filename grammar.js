@@ -64,6 +64,7 @@ export default grammar({
         seq('[', $.expression, ']'),
         seq('.', '*'),
         '!',
+        '?',
       ))),
 
       prec(4, seq(choice('-', '&'), $.expression)),
